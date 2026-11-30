@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
+***Fixed:***
+
+- Fix the `fmt` and `check` commands generating an invalid Ruff configuration (duplicate `[tool.ruff]` table) when the `[tool.ruff]` header in `pyproject.toml` has a trailing comment or trailing whitespace. The header is now matched tolerantly instead of by exact line.
+
 ## [1.18.2](https://github.com/pypa/hatch/releases/tag/hatch-v1.18.2) - 2026-10-27 ## {: #hatch-v1.18.2 }
 
 ***Changed:***
