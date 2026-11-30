@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from functools import cached_property
 from typing import TYPE_CHECKING, Any
 
@@ -99,9 +100,14 @@ class StaticAnalysisEnvironment:
         if not self.user_config_extends:
             if self.user_config_file.name == "pyproject.toml":
                 lines = old_contents.splitlines()
-                try:
-                    index = lines.index("[tool.ruff]")
-                except ValueError:
+                # A [tool.ruff] header may carry leading/trailing whitespace or a trailing
+                # comment; matching the exact line would miss it and append a second
+                # [tool.ruff] table, which breaks TOML parsing.
+                index = next(
+                    (i for i, line in enumerate(lines) if re.match(r"^\s*\[tool\.ruff\]\s*(?:#.*)?$", line)),
+                    None,
+                )
+                if index is None:
                     lines.extend((
                         "",
                         "[tool.ruff]",
