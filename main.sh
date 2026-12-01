@@ -20,6 +20,10 @@ curl_opts=(
   --retry 2           # retry N more times on transient errors
   --retry-connrefused # also if connection is refused (CDN saturation cases)
 )
+# `--retry` skips most HTTP errors, so use `--retry-all-errors` when curl supports it (7.71.0+)
+if curl --retry-all-errors --version >/dev/null 2>&1; then
+  curl_opts+=(--retry-all-errors)
+fi
 
 install_hatch() {
   mkdir -p "${INSTALL_PATH}"
