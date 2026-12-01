@@ -152,6 +152,12 @@ The minimum supported version is 37, currently in development as [Rawhide](https
 sudo dnf install hatch
 ```
 
+## SLES/openSUSE
+
+```
+sudo zypper install python3-hatch
+```
+
 ## Void Linux
 
 ```
