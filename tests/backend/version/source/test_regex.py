@@ -117,3 +117,17 @@ def test_set_default_pattern(temp_dir, helpers, variable, quote, prefix):
     with temp_dir.as_cwd():
         source.set_version("foo", source.get_version_data())
         assert source.get_version_data()["version"] == "foo"
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_set_preserves_line_endings(temp_dir, newline):
+    source = RegexSource(str(temp_dir), {"path": "a/b"})
+
+    file_path = temp_dir / "a" / "b"
+    file_path.ensure_parent_dir_exists()
+    file_path.write_bytes(newline.join(['"""Docs."""', '__version__ = "0.0.1"', "", "X = 1", ""]).encode())
+
+    with temp_dir.as_cwd():
+        source.set_version("0.0.2", source.get_version_data())
+
+    assert file_path.read_bytes() == newline.join(['"""Docs."""', '__version__ = "0.0.2"', "", "X = 1", ""]).encode()
