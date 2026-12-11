@@ -552,8 +552,12 @@ class CoreMetadata:
                     message = f"Readme file does not exist: {readme}"
                     raise OSError(message)
 
-                with open(readme_path, encoding="utf-8") as f:
-                    self._readme = f.read()
+                try:
+                    with open(readme_path, encoding="utf-8") as f:
+                        self._readme = f.read()
+                except UnicodeDecodeError:
+                    message = f"Readme file could not be decoded as UTF-8: {readme}"
+                    raise OSError(message) from None
 
                 self._readme_content_type = content_type
                 self._readme_path = readme
@@ -592,8 +596,13 @@ class CoreMetadata:
                         message = f"Readme file does not exist: {relative_path}"
                         raise OSError(message)
 
-                    with open(path, encoding=readme.get("charset", "utf-8")) as f:
-                        contents = f.read()
+                    charset = readme.get("charset", "utf-8")
+                    try:
+                        with open(path, encoding=charset) as f:
+                            contents = f.read()
+                    except UnicodeDecodeError:
+                        message = f"Readme file could not be decoded as {charset}: {relative_path}"
+                        raise OSError(message) from None
 
                     readme_path = relative_path
                 elif "text" in readme:

@@ -414,6 +414,16 @@ class TestReadme:
         with pytest.raises(OSError, match="Readme file does not exist: foo/bar\\.md"):
             _ = metadata.core.readme
 
+    def test_string_path_invalid_encoding(self, temp_dir):
+        metadata = ProjectMetadata(str(temp_dir), None, {"project": {"readme": "foo/bar.md"}})
+
+        file_path = temp_dir / "foo" / "bar.md"
+        file_path.ensure_parent_dir_exists()
+        file_path.write_bytes("test content".encode("utf-16"))
+
+        with pytest.raises(OSError, match="Readme file could not be decoded as UTF-8: foo/bar\\.md"):
+            _ = metadata.core.readme
+
     @pytest.mark.parametrize(
         ("extension", "content_type"), [(".md", "text/markdown"), (".rst", "text/x-rst"), (".txt", "text/plain")]
     )
@@ -480,6 +490,18 @@ class TestReadme:
         )
 
         with pytest.raises(OSError, match="Readme file does not exist: foo/bar\\.md"):
+            _ = metadata.core.readme
+
+    def test_table_file_invalid_encoding(self, temp_dir):
+        metadata = ProjectMetadata(
+            str(temp_dir), None, {"project": {"readme": {"content-type": "text/markdown", "file": "foo/bar.md"}}}
+        )
+
+        file_path = temp_dir / "foo" / "bar.md"
+        file_path.ensure_parent_dir_exists()
+        file_path.write_bytes("test content".encode("utf-16"))
+
+        with pytest.raises(OSError, match="Readme file could not be decoded as utf-8: foo/bar\\.md"):
             _ = metadata.core.readme
 
     def test_table_file_correct(self, temp_dir):
