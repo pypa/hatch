@@ -25,6 +25,7 @@ class VersionFile:
 
         with open(self.__path, encoding="utf-8") as f:
             contents = f.read()
+            newline = f.newlines if isinstance(f.newlines, str) else None
 
         if not pattern or pattern is True:
             pattern = DEFAULT_PATTERN
@@ -39,12 +40,12 @@ class VersionFile:
             message = "no group named `version` was defined in the pattern"
             raise ValueError(message)
 
-        self.__cached_read_data = groups["version"], contents, match.span("version")
+        self.__cached_read_data = groups["version"], contents, match.span("version"), newline
         return self.__cached_read_data[0]
 
     def set_version(self, version: str) -> None:
-        _old_version, file_contents, (start, end) = self.__cached_read_data  # type: ignore[misc]
-        with open(self.__path, "w", encoding="utf-8") as f:
+        _old_version, file_contents, (start, end), newline = self.__cached_read_data  # type: ignore[misc]
+        with open(self.__path, "w", encoding="utf-8", newline=newline) as f:
             f.write(f"{file_contents[:start]}{version}{file_contents[end:]}")
 
     def write(self, version: str, template: str = DEFAULT_TEMPLATE) -> None:
