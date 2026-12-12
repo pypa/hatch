@@ -13,6 +13,8 @@ The `regex` source requires an option `path` that represents a relative path to 
 path = "src/hatch_demo/__about__.py"
 ```
 
+The `regex` source searches the file as text and does not execute Python code. The version must appear in the file in a form that matches the pattern. For example, `__version__ = "1.2.3"` matches the default pattern, but `__version__ = get_version()` does not.
+
 The default pattern looks for a variable named `__version__` or `VERSION` that is set to a string containing the version, optionally prefixed with the lowercase letter `v`.
 
 If this doesn't reflect how you store the version, you can define a different regular expression using the `pattern` option:
