@@ -75,5 +75,8 @@ environment = {
 }
 sys_path = [path for path in sys.path if path]
 
-print({'environment': environment, 'sys_path': sys_path})
+# Escape non-ASCII characters (for example in the project path) because a pipe's
+# encoding, like the ANSI code page on Windows, may not be able to represent them
+data = {'environment': environment, 'sys_path': sys_path}
+print(ascii(data) if sys.version_info[0] >= 3 else repr(data))
 """
