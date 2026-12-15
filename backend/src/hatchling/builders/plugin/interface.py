@@ -409,8 +409,12 @@ class BuilderInterface(ABC, Generic[BuilderConfigBound, PluginManagerBound]):
         Each callable must have the following signature:
 
         ```python
-        def ...(build_dir: str, **build_data: dict) -> str:
+        def ...(directory: str, **build_data: Any) -> str:
         ```
+
+        The entries of the build data mapping returned by
+        `get_default_build_data`, as modified by build hooks, are passed as
+        keyword arguments.
 
         The return value must be the absolute path to the built artifact.
         """
