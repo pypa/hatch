@@ -23,8 +23,12 @@ class VersionFile:
             message = f"file does not exist: {self.__relative_path}"
             raise OSError(message)
 
-        with open(self.__path, encoding="utf-8") as f:
-            contents = f.read()
+        try:
+            with open(self.__path, encoding="utf-8") as f:
+                contents = f.read()
+        except UnicodeDecodeError:
+            message = f"unable to decode the version file as UTF-8: {self.__relative_path}"
+            raise ValueError(message) from None
 
         if not pattern or pattern is True:
             pattern = DEFAULT_PATTERN
