@@ -100,7 +100,7 @@ The following fields can be extended this way:
 | [`classifiers`](../../config/metadata.md#classifiers) | array | New classifiers. |
 | [`dependencies`](../../config/metadata.md#required) | array | New dependencies, including additional constraints on existing packages. |
 | [`entry-points`](../../config/metadata.md#plugins) | table of tables | New entry points, in either new or existing groups. Existing entry points cannot be changed or removed. |
-| `import-names`, `import-namespaces` | array | New import names or namespaces. Existing ones cannot be modified or removed. |
+| [`import-names`](../../config/metadata.md#import-names), [`import-namespaces`](../../config/metadata.md#import-names) | array | New import names or namespaces. Existing ones cannot be modified or removed. |
 | [`keywords`](../../config/metadata.md#keywords) | array | New keywords. |
 | [`license-files`](../../config/metadata.md#license) | array | New files. |
 | [`optional-dependencies`](../../config/metadata.md#optional) | table of arrays | New extras, or new items in an existing extra. |
