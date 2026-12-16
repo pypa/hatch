@@ -35,7 +35,7 @@ You can fully alter the behavior of the environment used by the [`check types`](
 
 ### Dependencies
 
-The environment includes Pyrefly and all test dependencies (inherited from the `hatch-test` environment) to ensure type checking has access to all imports. Pin the particular version of Pyrefly by explicitly defining the environment [dependencies](../environment/overview.md#dependencies):
+The environment includes Pyrefly and all test dependencies (inherited from the `hatch-test` environment) to ensure type checking has access to all imports. Pyrefly is not pinned to a version by default; pin a particular version by explicitly defining the environment [dependencies](../environment/overview.md#dependencies):
 
 ```toml config-example
 [tool.hatch.envs.hatch-check-types]
