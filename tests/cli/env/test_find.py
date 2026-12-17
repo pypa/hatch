@@ -235,3 +235,22 @@ def test_case_sensitivity(hatch, temp_dir_data):
     path_lower = result.output.strip()
 
     assert path_default == path_upper == path_lower
+
+
+@pytest.mark.parametrize(
+    ("file_name", "section"), [("pyproject.toml", "tool.hatch.dirs.env"), ("hatch.toml", "dirs.env")]
+)
+def test_project_environment_directory(hatch, temp_dir, config_file, file_name, section):
+    config_file.model.dirs.env = {"virtual": ".user-venvs"}
+    config_file.save()
+
+    (temp_dir / "pyproject.toml").write_text('[project]\nname = "test-project"\nversion = "1.0"\n')
+    path = temp_dir / file_name
+    original = path.read_text() if path.is_file() else ""
+    path.write_text(f'{original}\n[{section}]\nvirtual = ".project-venvs"\n')
+
+    with temp_dir.as_cwd():
+        result = hatch("env", "find")
+    assert result.exit_code == 0, result.output
+    env_path = type(temp_dir)(result.output.strip())
+    assert env_path.is_relative_to(temp_dir / ".project-venvs")

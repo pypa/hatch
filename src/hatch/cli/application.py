@@ -202,10 +202,12 @@ class Application(Terminal):
             self.platform.check_command(pip_command)
 
     def get_env_directory(self, environment_type):
-        directories = self.config.dirs.env
+        directory = self.project.config.env_directories.get(environment_type)
+        if directory is None:
+            directory = self.config.dirs.env.get(environment_type)
 
-        if environment_type in directories:
-            path = Path(directories[environment_type]).expand()
+        if directory is not None:
+            path = Path(directory).expand()
             if os.path.isabs(path):
                 return path
 
