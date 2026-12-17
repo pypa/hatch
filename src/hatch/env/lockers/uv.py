@@ -42,10 +42,11 @@ class UvLocker(LockerInterface):
 
         env = environment
         deps_file: Path | None = None
-        if dependencies:
+        if dependencies or not layered:
             with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False, encoding="utf-8") as f:
-                f.write("\n".join(dependencies))
-                f.write("\n")
+                if dependencies:
+                    f.write("\n".join(dependencies))
+                    f.write("\n")
                 deps_file = Path(f.name)
 
         try:

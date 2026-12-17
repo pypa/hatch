@@ -8,6 +8,51 @@ from hatch.project.core import Project
 from hatch.utils.toml import load_toml_file
 
 
+def test_dep_lock_check_detects_stale_lock_after_dependencies_are_removed(
+    hatch, helpers, temp_dir, config_file, uv_on_path
+):
+    if not uv_on_path:
+        pytest.skip("uv is not available")
+
+    config_file.model.template.plugins["default"]["tests"] = False
+    config_file.save()
+
+    with temp_dir.as_cwd():
+        assert hatch("new", "My.App").exit_code == 0
+
+    project_path = temp_dir / "my-app"
+    data_path = temp_dir / "data"
+    data_path.mkdir()
+    project = Project(project_path)
+    helpers.update_project_environment(
+        project,
+        "default",
+        {"skip-install": True, "installer": "uv", "dependencies": [], "locked": True},
+    )
+    (project_path / "pylock.toml").write_text(
+        helpers.dedent(
+            """
+            lock-version = "1.0"
+            created-by = "uv"
+            requires-python = ">=3.10"
+
+            [[packages]]
+            name = "idna"
+            version = "3.10"
+            sdist = { url = "https://example.invalid/idna.tar.gz", hashes = { sha256 = "0000000000000000000000000000000000000000000000000000000000000000" } }
+            wheels = [{ url = "https://example.invalid/idna-3.10-py3-none-any.whl", hashes = { sha256 = "0000000000000000000000000000000000000000000000000000000000000000" } }]
+            """
+        ),
+        encoding="utf-8",
+    )
+
+    with project_path.as_cwd(env_vars={ConfigEnvVars.DATA: str(data_path)}):
+        result = hatch("dep", "lock", "--check")
+
+    assert result.exit_code == 1
+    assert "not up to date" in result.output
+
+
 @pytest.mark.usefixtures("mock_locker")
 def test_dep_lock_export(hatch, helpers, temp_dir, config_file):
     config_file.model.template.plugins["default"]["tests"] = False

@@ -184,7 +184,22 @@ def lockfile_in_sync(
         lock_groups=lock_groups,
     )
     if state is None:
-        return output_path.is_file()
+        if not output_path.is_file():
+            return False
+
+        locker_cls = get_locker_plugin_class(environment.app.project, environment)
+        if locker_cls.PLUGIN_NAME == "pip":
+            # The pip locker intentionally skips generating a lockfile when there
+            # are no dependencies, so preserve its existing-file behavior.
+            return True
+
+        return locker_cls.in_sync(
+            environment,
+            [],
+            output_path,
+            upgrade=upgrade,
+            upgrade_packages=upgrade_packages,
+        )
 
     locker_cls = get_locker_plugin_class(environment.app.project, environment)
     return locker_cls.in_sync(
