@@ -91,7 +91,7 @@ def isolation(uv_on_path) -> Generator[Path, None, None]:
             ConfigEnvVars.CACHE: str(cache_dir),
             PublishEnvVars.REPO: "dev",
             "HATCH_SELF_TESTING": "true",
-            get_env_var(plugin_name="virtual", option="uv_path"): uv_on_path,
+            get_env_var(plugin_name="virtual", option="uv_path"): uv_on_path or "",
             "PYAPP_COMMAND_NAME": os.urandom(4).hex(),
             "GIT_AUTHOR_NAME": "Foo Bar",
             "GIT_AUTHOR_EMAIL": "foo@bar.baz",
