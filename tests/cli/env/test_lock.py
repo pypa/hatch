@@ -4,6 +4,7 @@ import pytest
 import tomli_w
 
 from hatch.config.constants import ConfigEnvVars
+from hatch.env.lock import lockfile_in_sync
 from hatch.env.lockers.uv import UvLocker
 from hatch.project.core import Project
 from hatch.utils.toml import load_toml_file
@@ -429,6 +430,26 @@ def test_uv_in_sync_different_content(helpers, monkeypatch, temp_dir):
     monkeypatch.setattr(UvLocker, "generate", classmethod(generate))
 
     assert not UvLocker.in_sync(object(), [], lock_path)
+
+
+def test_lockfile_in_sync_without_dependencies_checks_uv_lockfile(mocker, temp_dir):
+    lock_path = temp_dir / "pylock.toml"
+    lock_path.write_text("stale lockfile", encoding="utf-8")
+
+    environment = mocker.Mock()
+    locker = mocker.Mock(PLUGIN_NAME="uv")
+    locker.in_sync.return_value = False
+    mocker.patch("hatch.env.lock.prepare_lock_generation_state", return_value=None)
+    mocker.patch("hatch.env.lock.get_locker_plugin_class", return_value=locker)
+
+    assert not lockfile_in_sync(environment, lock_path)
+    locker.in_sync.assert_called_once_with(
+        environment,
+        [],
+        lock_path,
+        upgrade=False,
+        upgrade_packages=(),
+    )
 
 
 @pytest.mark.usefixtures("mock_locker")
