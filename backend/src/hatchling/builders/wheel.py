@@ -127,7 +127,8 @@ class WheelArchive:
             else:
                 zip_info.file_size = file_stat.st_size
         else:
-            zip_info = zipfile.ZipInfo.from_file(included_file.path, relative_path)
+            # A file older than 1980 (e.g. in the Nix store) gets 1980-01-01, as zip cannot store it
+            zip_info = zipfile.ZipInfo.from_file(included_file.path, relative_path, strict_timestamps=False)
 
         zip_info.compress_type = zipfile.ZIP_DEFLATED
 

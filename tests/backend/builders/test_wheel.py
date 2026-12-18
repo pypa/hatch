@@ -937,6 +937,42 @@ class TestBuildStandard:
             zip_info = zip_archive.getinfo(f"{metadata_directory}/WHEEL")
             assert zip_info.date_time == (2020, 2, 2, 0, 0, 0)
 
+    def test_default_no_reproducible_mtime_before_1980(self, hatch, temp_dir, config_file):
+        config_file.model.template.plugins["default"]["src-layout"] = False
+        config_file.save()
+
+        project_name = "My.App"
+
+        with temp_dir.as_cwd():
+            result = hatch("new", project_name)
+
+        assert result.exit_code == 0, result.output
+
+        project_path = temp_dir / "my-app"
+        config = {
+            "project": {"name": project_name, "dynamic": ["version"]},
+            "tool": {
+                "hatch": {
+                    "version": {"path": "my_app/__about__.py"},
+                    "build": {"targets": {"wheel": {"versions": ["standard"], "reproducible": False}}},
+                },
+            },
+        }
+        builder = WheelBuilder(str(project_path), config=config)
+
+        # Files can have very old mtimes, e.g. 1 in the Nix store
+        os.utime(project_path / "my_app" / "__init__.py", (86400, 86400))
+
+        build_path = project_path / "dist"
+        build_path.mkdir()
+
+        with project_path.as_cwd():
+            artifacts = list(builder.build(directory=str(build_path)))
+
+        with zipfile.ZipFile(str(artifacts[0]), "r") as zip_archive:
+            zip_info = zip_archive.getinfo("my_app/__init__.py")
+            assert zip_info.date_time == (1980, 1, 1, 0, 0, 0)
+
     def test_default_multiple_licenses(self, hatch, helpers, config_file, temp_dir):
         project_name = "My.App"
         config_file.model.template.plugins["default"]["src-layout"] = False
