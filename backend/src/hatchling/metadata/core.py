@@ -788,7 +788,7 @@ class CoreMetadata:
                 full_pattern = os.path.normpath(os.path.join(self.root, pattern))
                 license_files.extend(
                     os.path.relpath(path, self.root).replace("\\", "/")
-                    for path in glob(full_pattern)
+                    for path in glob(full_pattern, recursive=True)
                     if os.path.isfile(path)
                 )
 
