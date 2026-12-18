@@ -694,6 +694,17 @@ class TestLicenseFiles:
 
         assert metadata.core.license_files == ["LICENSES/Apache-2.0.txt", "LICENSES/MIT.txt"]
 
+    @pytest.mark.parametrize("pattern", ["LICENSES/**", "LICENSES/**/*.txt"])
+    def test_globs_recursive(self, temp_dir, pattern):
+        metadata = ProjectMetadata(str(temp_dir), None, {"project": {"license-files": [pattern]}})
+
+        nested_dir = temp_dir / "LICENSES" / "vendor" / "lib"
+        nested_dir.mkdir(parents=True)
+        (temp_dir / "LICENSES" / "MIT.txt").touch()
+        (nested_dir / "BSD-3-Clause.txt").touch()
+
+        assert metadata.core.license_files == ["LICENSES/MIT.txt", "LICENSES/vendor/lib/BSD-3-Clause.txt"]
+
     def test_paths_with_licenses(self, temp_dir):
         metadata = ProjectMetadata(
             str(temp_dir),
