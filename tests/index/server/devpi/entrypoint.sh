@@ -24,6 +24,7 @@ done
 
 echo "==:> Setting up index"
 devpi use http://localhost:3141
+devpi login root --password=""
 devpi user -c $DEVPI_USERNAME password=$DEVPI_PASSWORD
 devpi login $DEVPI_USERNAME --password=$DEVPI_PASSWORD
 devpi index -c $DEVPI_INDEX_NAME volatile=True mirror_whitelist="*"
