@@ -128,6 +128,7 @@ def test_dep_sync_aborts_when_pip_locker_cannot_apply(hatch, helpers, temp_dir, 
         output_path.write_text(stub_pylock, encoding="utf-8")
 
     mocker.patch("hatch.env.lock.generate_lockfile", side_effect=fake_generate)
+    mocker.patch("hatch.env.lock.lockfile_hash", return_value="")
     mocker.patch("hatch.env.virtual.VirtualEnvironment.exists", return_value=True)
     mocker.patch("hatch.env.virtual.VirtualEnvironment.dependency_hash", return_value="")
     mocker.patch("hatch.env.virtual.VirtualEnvironment.command_context")

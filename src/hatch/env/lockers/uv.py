@@ -165,8 +165,10 @@ class UvLocker(LockerInterface):
         if not isinstance(environment, VirtualEnvironment):
             return True
 
+        # `--check` exits with 1 when the environment does not match the lock file. `--dry-run`
+        # cannot be used for this because it exits with 0 even when changes are needed.
         completed = environment.platform.run_command(
-            environment.uv_pip_sync_command(lock_path, dry_run=True),
+            environment.uv_pip_sync_command(lock_path, check=True),
             capture_output=True,
         )
         return completed.returncode == 0

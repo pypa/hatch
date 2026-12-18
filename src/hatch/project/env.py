@@ -423,6 +423,14 @@ class EnvironmentMetadata:
         metadata["dependency_hash"] = dependency_hash
         self._write(environment, metadata)
 
+    def lock_hash(self, environment: EnvironmentInterface) -> str:
+        return self._read(environment).get("lock_hash", "")
+
+    def update_lock_hash(self, environment: EnvironmentInterface, lock_hash: str) -> None:
+        metadata = self._read(environment)
+        metadata["lock_hash"] = lock_hash
+        self._write(environment, metadata)
+
     def reset(self, environment: EnvironmentInterface) -> None:
         self._metadata_file(environment).unlink(missing_ok=True)
 
