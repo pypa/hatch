@@ -236,7 +236,7 @@ class Project:
 
         current_dep_hash = self.env_metadata.dependency_hash(environment)
 
-        from hatch.env.lock import environment_has_lock_inputs, generate_lockfile, resolve_lockfile_path
+        from hatch.env.lock import environment_has_lock_inputs, generate_lockfile, lockfile_hash, resolve_lockfile_path
 
         if environment.locked and environment_has_lock_inputs(environment):
             lockfile_path = resolve_lockfile_path(environment)
@@ -244,7 +244,11 @@ class Project:
                 with self.app.status(f"Locking environment: {environment.name}"):
                     generate_lockfile(environment, lockfile_path)
 
-        if new_dep_hash != current_dep_hash:
+        # A changed lock file, e.g. after `hatch dep lock --upgrade`, also requires a check
+        new_lock_hash = lockfile_hash(environment)
+        current_lock_hash = self.env_metadata.lock_hash(environment)
+
+        if new_dep_hash != current_dep_hash or new_lock_hash != current_lock_hash:
             with environment.app_status_dependency_installation_check():
                 dependencies_in_sync = environment.dependencies_in_sync()
 
@@ -254,6 +258,7 @@ class Project:
                     new_dep_hash = environment.dependency_hash()
 
             self.env_metadata.update_dependency_hash(environment, new_dep_hash)
+            self.env_metadata.update_lock_hash(environment, new_lock_hash)
 
     def prepare_build_environment(self, *, targets: list[str] | None = None, keep_env: bool = False) -> None:
         from hatch.project.constants import BUILD_BACKEND, BuildEnvVars

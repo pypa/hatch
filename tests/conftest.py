@@ -378,6 +378,7 @@ def mock_locker(mocker) -> None:
     mocker.patch("hatch.env.lock.generate_lockfile", side_effect=fake_generate)
     mocker.patch("hatch.env.lock.lockfile_in_sync", side_effect=fake_in_sync)
     mocker.patch("hatch.env.lock.apply_lock_with_locker")
+    mocker.patch("hatch.env.lock.lockfile_hash", return_value="")
     mocker.patch("hatch.env.virtual.VirtualEnvironment.exists", return_value=True)
     mocker.patch("hatch.env.virtual.VirtualEnvironment.dependency_hash", return_value="")
     mocker.patch("hatch.env.virtual.VirtualEnvironment.command_context")
