@@ -635,3 +635,106 @@ include = [
 ]
 """
     )
+
+
+@pytest.mark.requires_internet
+def test_initialize_setup_cfg_src_layout(hatch, helpers, temp_dir):
+    setup_cfg_file = temp_dir / "setup.cfg"
+    setup_cfg_file.write_text(
+        """\
+[metadata]
+name = testapp
+version = attr:testapp.__version__
+license = MIT
+
+[options]
+package_dir =
+    =src
+packages = find:
+"""
+    )
+
+    with temp_dir.as_cwd():
+        result = hatch("new", "--init")
+
+    assert result.exit_code == 0, result.output
+    assert remove_trailing_spaces(result.output) == helpers.dedent(
+        """
+        Migrating project metadata from setuptools
+        """
+    )
+
+    project_file = temp_dir / "pyproject.toml"
+    assert project_file.read_text() == (
+        """\
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "testapp"
+dynamic = ["version"]
+license = "MIT"
+
+[tool.hatch.version]
+path = "src/testapp/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+]
+"""
+    )
+
+
+@pytest.mark.requires_internet
+def test_initialize_setup_py_src_layout_scm_version(hatch, helpers, temp_dir):
+    setup_py_file = temp_dir / "setup.py"
+    setup_py_file.write_text(
+        """\
+from setuptools import setup
+
+setup(
+    name="testapp",
+    use_scm_version=True,
+    package_dir={"": "src"},
+    packages=["testapp"],
+)
+"""
+    )
+
+    with temp_dir.as_cwd():
+        result = hatch("new", "--init")
+
+    assert result.exit_code == 0, result.output
+    assert remove_trailing_spaces(result.output) == helpers.dedent(
+        """
+        Migrating project metadata from setuptools
+        """
+    )
+
+    project_file = temp_dir / "pyproject.toml"
+    assert project_file.read_text() == (
+        """\
+[build-system]
+requires = ["hatchling",
+"hatch-vcs"]
+build-backend = "hatchling.build"
+
+[project]
+name = "testapp"
+dynamic = ["version"]
+license = ""
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.build.hooks.vcs]
+version-file = "src/testapp/_version.py"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+]
+"""
+    )

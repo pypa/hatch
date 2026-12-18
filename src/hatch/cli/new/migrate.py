@@ -252,15 +252,6 @@ def setup(**kwargs):
     build_targets = {}
     build_data = {}
 
-    if "use_scm_version" in kwargs:
-        project_data["build-system"]["requires"].append("hatch-vcs")
-        hatch_metadata["version"] = {"source": "vcs"}
-        build_data["hooks"] = {"vcs": {"version-file": f"{package_path}/_version.py"}}
-    else:
-        hatch_metadata["version"] = {"path": f"{package_path}/__init__.py"}
-
-    build_data["targets"] = build_targets
-
     if "" in kwargs.get("package_dir", {}):
         package_source = kwargs["package_dir"][""]
 
@@ -269,6 +260,15 @@ def setup(**kwargs):
 
         if package_path != f"src/{package_name}":
             build_targets.setdefault("wheel", {})["packages"] = [package_path]
+
+    if "use_scm_version" in kwargs:
+        project_data["build-system"]["requires"].append("hatch-vcs")
+        hatch_metadata["version"] = {"source": "vcs"}
+        build_data["hooks"] = {"vcs": {"version-file": f"{package_path}/_version.py"}}
+    else:
+        hatch_metadata["version"] = {"path": f"{package_path}/__init__.py"}
+
+    build_data["targets"] = build_targets
 
     if kwargs.get("data_files", []):
         shared_data = {}
