@@ -25,7 +25,7 @@ class PipLocker(LockerInterface):
         dependencies: list[str],
         output_path: Path,
         *,
-        upgrade: bool = False,
+        upgrade: bool = False,  # noqa: ARG003
         upgrade_packages: tuple[str, ...] = (),
         layered: bool = False,
         lock_extras: tuple[str, ...] = (),
@@ -34,6 +34,12 @@ class PipLocker(LockerInterface):
         if layered or lock_extras or lock_groups:
             message = "The pip locker does not support layered locks with extras or dependency-groups; use installer uv"
             raise ValueError(message)
+
+        if upgrade_packages:
+            from hatch.env.lock import LockerUnsupportedError
+
+            message = "The pip locker does not support upgrading specific packages; use installer uv"
+            raise LockerUnsupportedError(cls.PLUGIN_NAME, detail=message)
 
         if not dependencies:
             return
@@ -52,10 +58,7 @@ class PipLocker(LockerInterface):
 
             add_verbosity_flag(command, environment.verbosity, adjustment=-1)
 
-            if upgrade:
-                command.append("--upgrade")
-            for pkg in upgrade_packages:
-                command.extend(["--upgrade-package", pkg])
+            # pip lock always resolves from scratch, so it has no --upgrade flag.
 
             with environment.command_context():
                 environment.platform.check_command(command)
