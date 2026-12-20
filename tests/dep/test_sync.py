@@ -2,10 +2,12 @@ import os
 import sys
 
 import pytest
+from packaging.requirements import Requirement
 
 from hatch.dep.core import Dependency
 from hatch.dep.sync import InstalledDistributions
 from hatch.venv.core import TempUVVirtualEnv, TempVirtualEnv
+from hatchling.cli.dep.core import dependencies_in_sync as hatchling_dependencies_in_sync
 
 
 def test_no_dependencies(platform):
@@ -54,6 +56,27 @@ def test_extra_no_dependencies(platform, uv_on_path):
         platform.run_command([uv_on_path, "pip", "install", "binary"], check=True, capture_output=True)
         distributions = InstalledDistributions(sys_path=venv.sys_path)
         assert not distributions.dependencies_in_sync([Dependency("binary[foo]")])
+
+
+@pytest.fixture
+def empty_extra_sys_path(tmp_path):
+    dist_info = tmp_path / "example-1.0.dist-info"
+    dist_info.mkdir()
+    (dist_info / "METADATA").write_text(
+        "Metadata-Version: 2.4\nName: example\nVersion: 1.0\nProvides-Extra: empty\n", encoding="utf-8"
+    )
+    return [str(tmp_path)]
+
+
+def test_declared_extra_no_dependencies(empty_extra_sys_path):
+    distributions = InstalledDistributions(sys_path=empty_extra_sys_path)
+    assert distributions.dependencies_in_sync([Dependency("example[empty]")])
+    assert not distributions.dependencies_in_sync([Dependency("example[empty,unknown]")])
+
+
+def test_hatchling_declared_extra_no_dependencies(empty_extra_sys_path):
+    assert hatchling_dependencies_in_sync([Requirement("example[empty]")], sys_path=empty_extra_sys_path)
+    assert not hatchling_dependencies_in_sync([Requirement("example[empty,unknown]")], sys_path=empty_extra_sys_path)
 
 
 @pytest.mark.requires_internet
