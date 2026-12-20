@@ -3,8 +3,6 @@ from rich.box import ASCII_DOUBLE_HEAD
 from rich.console import Console
 from rich.table import Table
 
-from hatch.cli.cache import format_size
-
 
 def render_table(title, rows):
     console = Console(force_terminal=False, no_color=True, legacy_windows=False)
@@ -35,6 +33,10 @@ def render_table(title, rows):
     ],
 )
 def test_format_size(size, expected):
+    # Imported here: importing `hatch.cli` during collection would register the
+    # `self` command before the test session sets `PYAPP_COMMAND_NAME`
+    from hatch.cli.cache import format_size
+
     assert format_size(size) == expected
 
 
