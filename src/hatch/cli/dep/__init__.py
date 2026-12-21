@@ -1,6 +1,9 @@
+import os
+
 import click
 
 from hatch.cli.env.lock import dependency_lock_click_options, run_dep_lock
+from hatch.config.constants import AppEnvVars
 
 
 @click.group(short_help="Manage environment dependencies")
@@ -33,16 +36,32 @@ def dep_lock(
 
 
 @dep.command("sync", short_help="Install dependencies from the environment lockfile (`apply_lock`)")
+@click.option(
+    "--no-lock",
+    is_flag=True,
+    help="Sync the dependencies declared in the configuration instead of a lockfile (non-`locked` environments only)",
+)
 @click.pass_obj
-def dep_sync(app):
-    """Sync the active environment to its lockfile (``locked`` environments only)."""
+def dep_sync(app, *, no_lock: bool):
+    """
+    Sync the active environment to its lockfile (``locked`` environments only).
+
+    With ``--no-lock``, sync a non-``locked`` environment to its declared dependencies instead.
+    """
     app.ensure_environment_plugin_dependencies()
 
     environment = app.project.get_environment()
+    if no_lock:
+        if environment.locked:
+            app.abort("The active environment is `locked`. Run `hatch dep sync` without `--no-lock`.")
+
+        sync_declared_dependencies(app, environment)
+        return
+
     if not environment.locked:
         app.abort(
-            "The active environment is not `locked`. Set `locked = true` or use `hatch env lock --export` "
-            "and a normal install workflow."
+            "The active environment is not `locked`. Set `locked = true`, or run `hatch dep sync --no-lock` "
+            "to sync the declared dependencies."
         )
 
     from hatch.env.lock import LockerNotFoundError, LockerUnsupportedError, resolve_lockfile_path
@@ -62,6 +81,22 @@ def dep_sync(app):
         app.abort(str(e))
 
     app.display_success(f"Synced environment `{environment.name}` from `{lock_path.name}`")
+
+
+def sync_declared_dependencies(app, environment):
+    with app.project.ensure_cwd():
+        # Creates the environment if needed and syncs when the dependency definitions changed
+        app.project.prepare_environment(environment, keep_env=bool(os.environ.get(AppEnvVars.KEEP_ENV)))
+
+        # Also catch drift that the dependency hash cannot see, such as a package removed by hand
+        with environment.app_status_dependency_installation_check():
+            dependencies_in_sync = environment.dependencies_in_sync()
+
+        if not dependencies_in_sync:
+            with environment.app_status_dependency_synchronization():
+                environment.sync_dependencies()
+
+    app.display_success(f"Synced environment `{environment.name}` with its declared dependencies")
 
 
 @dep.command("hash", short_help="Output a hash of the currently defined dependencies")

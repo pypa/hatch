@@ -73,6 +73,8 @@ Matrix parents and other names still expand the same way as elsewhere; `--export
 
 [`dep sync`](../../cli/reference.md#hatch-dep-sync) runs the selected locker’s **`apply_lock`** step for the active environment (for example `uv pip sync` when using the UV locker). The environment must be [`locked`](../../config/environment/overview.md#locked) and the lockfile must already exist—run `hatch dep lock` or `hatch env lock` first.
 
+For an environment that is not `locked`, `hatch dep sync --no-lock` syncs it to the dependencies declared in its configuration instead, creating the environment first if it does not exist.
+
 ## Automatic locking
 
 Environments with `locked = true` will have their lockfiles generated automatically during `hatch env create` or `hatch run` whenever:
