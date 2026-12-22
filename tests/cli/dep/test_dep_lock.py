@@ -186,6 +186,61 @@ def test_dep_sync_aborts_when_not_locked(hatch, temp_dir, config_file):
     assert "not `locked`" in result.output
 
 
+def test_dep_sync_no_lock_aborts_when_locked(hatch, helpers, temp_dir, config_file):
+    config_file.model.template.plugins["default"]["tests"] = False
+    config_file.save()
+
+    project_name = "My.App"
+
+    with temp_dir.as_cwd():
+        assert hatch("new", project_name).exit_code == 0
+
+    project_path = temp_dir / "my-app"
+    project = Project(project_path)
+    helpers.update_project_environment(
+        project,
+        "default",
+        {"skip-install": True, "dependencies": ["requests"], "locked": True, **project.config.envs["default"]},
+    )
+
+    with project_path.as_cwd():
+        result = hatch("dep", "sync", "--no-lock")
+
+    assert result.exit_code == 1
+    assert "without `--no-lock`" in result.output
+
+
+@pytest.mark.parametrize("in_sync", [True, False])
+def test_dep_sync_no_lock(hatch, helpers, temp_dir, config_file, mocker, in_sync):
+    config_file.model.template.plugins["default"]["tests"] = False
+    config_file.save()
+
+    prepare_environment = mocker.patch.object(Project, "prepare_environment")
+    mocker.patch.object(VirtualEnvironment, "dependencies_in_sync", return_value=in_sync)
+    sync_dependencies = mocker.patch.object(VirtualEnvironment, "sync_dependencies")
+
+    project_name = "My.App"
+
+    with temp_dir.as_cwd():
+        assert hatch("new", project_name).exit_code == 0
+
+    project_path = temp_dir / "my-app"
+    project = Project(project_path)
+    helpers.update_project_environment(
+        project,
+        "default",
+        {"skip-install": True, "dependencies": ["requests"], **project.config.envs["default"]},
+    )
+
+    with project_path.as_cwd():
+        result = hatch("dep", "sync", "--no-lock")
+
+    assert result.exit_code == 0, result.output
+    assert "Synced environment `default` with its declared dependencies" in result.output
+    prepare_environment.assert_called_once()
+    assert sync_dependencies.called is not in_sync
+
+
 def test_dep_sync_aborts_without_lockfile(hatch, helpers, temp_dir, config_file):
     config_file.model.template.plugins["default"]["tests"] = False
     config_file.save()
