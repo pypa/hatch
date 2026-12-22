@@ -149,6 +149,22 @@ You can select a custom path to the directory using the `--cache-dir` [root opti
 
 ### Environments
 
+A project can override environment directories per environment type. This
+lets everyone working in the same project use the same directory without
+configuring it separately. Relative paths are resolved from the project root.
+
+```toml tab="pyproject.toml"
+[tool.hatch.dirs.env]
+virtual = ".my-venv-path"
+```
+
+```toml tab="hatch.toml"
+[dirs.env]
+virtual = ".my-venv-path"
+```
+
+Types that the project does not specify use the user configuration.
+
 ```toml tab="config.toml"
 [dirs.env]
 <ENV_TYPE> = "..."

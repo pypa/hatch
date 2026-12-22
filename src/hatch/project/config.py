@@ -41,6 +41,20 @@ class ProjectConfig:
         self._cached_env_overrides = {}
 
     @cached_property
+    def env_directories(self) -> dict[str, str]:
+        dirs = self.config.get("dirs", {})
+        if not isinstance(dirs, dict):
+            raise TypeError("Field `dirs` must be a table")
+        directories = dirs.get("env", {})
+        if not isinstance(directories, dict):
+            raise TypeError("Field `dirs.env` must be a table")
+        for name, path in directories.items():
+            if not isinstance(path, str) or not path:
+                msg = f"Field `dirs.env.{name}` must be a non-empty string"
+                raise ValueError(msg)
+        return directories
+
+    @cached_property
     def build(self):
         config = self.config.get("build", {})
         if not isinstance(config, dict):
