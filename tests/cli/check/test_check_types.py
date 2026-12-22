@@ -3,10 +3,15 @@ from __future__ import annotations
 import pytest
 
 from hatch.config.constants import ConfigEnvVars
+from hatch.env.internal import get_internal_env_config
 from hatch.utils.toml import load_toml_data
 
 
 class TestDefaults:
+    def test_pyrefly_dependency_is_unpinned(self):
+        dependencies = get_internal_env_config()["hatch-check-types"]["dependencies"]
+        assert [dependency for dependency in dependencies if dependency.startswith("pyrefly")] == ["pyrefly"]
+
     def test_check(self, hatch, temp_dir, config_file, env_run):
         config_file.model.template.plugins["default"]["tests"] = False
         config_file.save()
