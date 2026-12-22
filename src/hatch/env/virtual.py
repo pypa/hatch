@@ -200,13 +200,56 @@ class VirtualEnvironment(EnvironmentInterface):
 
     def install_project(self):
         with self.safe_activation():
-            self.platform.check_command(self.construct_pip_install_command([self.apply_features(str(self.root))]))
+            self.platform.check_command(
+                self.construct_pip_install_command([
+                    self.apply_features(str(self.root)),
+                    *self.source_redirected_install_args(),
+                ])
+            )
 
     def install_project_dev_mode(self):
         with self.safe_activation():
             self.platform.check_command(
-                self.construct_pip_install_command(["--editable", self.apply_features(str(self.root))])
+                self.construct_pip_install_command([
+                    "--editable",
+                    self.apply_features(str(self.root)),
+                    *self.source_redirected_install_args(),
+                ])
             )
+
+    def source_redirected_install_args(self) -> list[str]:
+        """
+        The project's own dependencies that a
+        [sources](../../config/environment/sources.md) entry redirects away from the
+        index, as installer arguments.
+
+        `sync_dependencies` installs these, but it runs after the project install, and
+        the project install resolves the project's requirements itself: `pip install .`
+        looks a redirected dependency up on the index, so a local or unpublished package
+        fails with `No matching distribution found` and a published one is installed
+        twice. Carrying them on the project install command resolves both in one pass.
+        """
+        from hatch.dep.core import Dependency
+        from hatch.project.sources import decorate_dependencies
+
+        project_dependencies = [Dependency(dependency) for dependency in self.metadata.core.dependencies]
+        optional_dependencies = self.metadata.core.optional_dependencies
+        for feature in self.features:
+            project_dependencies.extend(Dependency(dependency) for dependency in optional_dependencies.get(feature, []))
+
+        install_args: list[str] = []
+        for dependency in decorate_dependencies(
+            project_dependencies, self.sources, str(self.root), self.source_workspace_members
+        ):
+            if dependency.url is None:
+                continue
+
+            if dependency.editable and dependency.path is not None:
+                install_args.extend(["--editable", str(dependency.path)])
+            else:
+                install_args.append(str(dependency))
+
+        return install_args
 
     def uv_pip_sync_command(self, lockfile_path: Path, *, dry_run: bool = False) -> list[str]:
         command = [self.uv_path, "pip", "sync", str(lockfile_path)]
