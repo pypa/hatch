@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
+***Added:***
+
+- Cap repeated `{verbosity:flag}` characters with an optional maximum applied after the adjustment, for example `{verbosity:flag:0:1}` renders at most one `-v` or `-q`
+
 ***Fixed:***
 
 - Fix syncing of environment plugin requirements when the `uv` _executable_ is installed, but not the `uv` _package_ (such as with Homebrew)
