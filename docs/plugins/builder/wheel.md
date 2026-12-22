@@ -28,6 +28,26 @@ The builder plugin name is `wheel`.
 !!! note
     Many build frontends will build the wheel from a source distribution. This is the recommended approach, but it means you need to ensure the SBOM files passed to `sbom-files` are also [included in the source distribution](https://hatch.pypa.io/latest/config/build/#file-selection).
 
+### Shared data
+
+Use `shared-data` to map a file in your project to a path relative to the installation scheme's `data` directory. For example, to install a configuration file from `assets`:
+
+```toml config-example
+[tool.hatch.build.targets.wheel.shared-data]
+"assets/defaults.json" = "share/demo/defaults.json"
+```
+
+For version `1.0` of a project named `demo`, the wheel contains `demo-1.0.data/data/share/demo/defaults.json`. The installer supplies the platform-specific base directory, so you don't need to include the `.data/data/` prefix in the mapping.
+
+In a virtual environment, you can locate the installed file on Windows and Unix with:
+
+```python
+import sysconfig
+from pathlib import Path
+
+defaults = Path(sysconfig.get_path("data")) / "share/demo/defaults.json"
+```
+
 ## Versions
 
 | Version | Description |
