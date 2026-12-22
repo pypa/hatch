@@ -50,6 +50,17 @@ def test_no_version(temp_dir):
         source.get_version_data()
 
 
+def test_invalid_encoding(temp_dir):
+    source = RegexSource(str(temp_dir), {"path": "a/b"})
+
+    file_path = temp_dir / "a" / "b"
+    file_path.ensure_parent_dir_exists()
+    file_path.write_bytes('__version__ = "1.0"'.encode("utf-16"))
+
+    with temp_dir.as_cwd(), pytest.raises(ValueError, match="unable to decode the version file as UTF-8: a/b"):
+        source.get_version_data()
+
+
 def test_pattern_no_version_group(temp_dir):
     source = RegexSource(str(temp_dir), {"path": "a/b", "pattern": ".+"})
 
