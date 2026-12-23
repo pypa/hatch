@@ -582,6 +582,67 @@ def test_dependency_hash_checking(hatch, helpers, temp_dir, config_file, mocker)
     assert str(output_file.read_text()) == "(1.0, 'KiB')"
 
 
+def test_lock_file_change_triggers_dependency_check(hatch, helpers, temp_dir, config_file, mocker):
+    config_file.model.template.plugins["default"]["tests"] = False
+    config_file.save()
+
+    project_name = "My.App"
+
+    with temp_dir.as_cwd():
+        result = hatch("new", project_name)
+
+    assert result.exit_code == 0, result.output
+
+    project_path = temp_dir / "my-app"
+    data_path = temp_dir / "data"
+    data_path.mkdir()
+
+    project = Project(project_path)
+    helpers.update_project_environment(
+        project, "default", {"skip-install": True, "locked": True, **project.config.envs["default"]}
+    )
+    lock_file = project_path / "pylock.toml"
+    lock_file.write_text('lock-version = "1.0"\n')
+
+    dependencies_in_sync = mocker.patch("hatch.env.virtual.VirtualEnvironment.dependencies_in_sync", return_value=True)
+
+    with project_path.as_cwd(env_vars={ConfigEnvVars.DATA: str(data_path)}):
+        result = hatch("env", "create", "default")
+
+    assert result.exit_code == 0, result.output
+    assert dependencies_in_sync.call_count == 1
+
+    # Nothing changed, so there is no dependency checking
+    with project_path.as_cwd(env_vars={ConfigEnvVars.DATA: str(data_path)}):
+        result = hatch("run", "python", "-c", "pass")
+
+    assert result.exit_code == 0, result.output
+    assert not result.output
+    assert dependencies_in_sync.call_count == 1
+
+    # A new lock file, e.g. after `hatch dep lock --upgrade`, is checked even though the
+    # dependencies themselves did not change
+    lock_file.write_text('lock-version = "1.0"\ncreated-by = "test"\n')
+
+    with project_path.as_cwd(env_vars={ConfigEnvVars.DATA: str(data_path)}):
+        result = hatch("run", "python", "-c", "pass")
+
+    assert result.exit_code == 0, result.output
+    assert result.output == helpers.dedent(
+        """
+        Checking dependencies
+        """
+    )
+    assert dependencies_in_sync.call_count == 2
+
+    with project_path.as_cwd(env_vars={ConfigEnvVars.DATA: str(data_path)}):
+        result = hatch("run", "python", "-c", "pass")
+
+    assert result.exit_code == 0, result.output
+    assert not result.output
+    assert dependencies_in_sync.call_count == 2
+
+
 def test_scripts(hatch, helpers, temp_dir, config_file):
     config_file.model.template.plugins["default"]["tests"] = False
     config_file.save()

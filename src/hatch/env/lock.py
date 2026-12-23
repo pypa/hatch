@@ -286,6 +286,20 @@ def merge_environment_lock_inputs(
     return environment, merged_deps, merged_extras, merged_groups, display_name
 
 
+def lockfile_hash(environment: EnvironmentInterface) -> str:
+    """Hash of the environment's lock file contents, or an empty string if there is none."""
+    if not environment.locked:
+        return ""
+
+    lockfile_path = resolve_lockfile_path(environment)
+    if not lockfile_path.is_file():
+        return ""
+
+    from hashlib import sha256
+
+    return sha256(lockfile_path.read_bytes()).hexdigest()
+
+
 def resolve_lockfile_path(environment: EnvironmentInterface) -> Path:
     lock_filename = environment.config.get("lock-filename")
     if lock_filename:
