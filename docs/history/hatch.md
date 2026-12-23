@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ***Fixed:***
 
 - Fix syncing of environment plugin requirements when the `uv` _executable_ is installed, but not the `uv` _package_ (such as with Homebrew)
+- When migrating a setuptools project that uses `package_dir` (such as a `src` layout) with `hatch new --init`, point the version source (or the `hatch-vcs` version file) at the package's real location instead of the project root
 
 ## [1.18.2](https://github.com/pypa/hatch/releases/tag/hatch-v1.18.2) - 2026-10-27 ## {: #hatch-v1.18.2 }
 
