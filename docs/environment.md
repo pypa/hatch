@@ -32,6 +32,12 @@ $ hatch shell
 (hatch-demo) $
 ```
 
+The command accepts an optional environment name, plus `--name` and `--path` to
+override the shell for this invocation. These options correspond to the `name`
+and `path` keys in the [shell configuration](config/hatch.md#shell). When only
+one of them is given, the other value comes from that configuration, so pass
+both when you want to select a shell unambiguously.
+
 Now confirm the project has been installed:
 
 ```console
