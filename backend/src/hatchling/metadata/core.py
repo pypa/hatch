@@ -1509,7 +1509,12 @@ class HatchVersionConfig(Generic[PluginManagerBound]):
                 self._cached = self.source.get_version_data()["version"]
             except Exception as e:  # noqa: BLE001
                 message = f"Error getting the version from source `{self.source.PLUGIN_NAME}`: {e}"
-                raise type(e)(message) from None
+                try:
+                    error = type(e)(message)
+                except Exception:  # noqa: BLE001
+                    # Some exception types require more than a message.
+                    raise RuntimeError(message) from e
+                raise error from None
 
         return self._cached
 

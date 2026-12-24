@@ -343,6 +343,24 @@ class TestVersion:
         ):
             _ = metadata.version.cached
 
+    def test_dynamic_error_requires_multiple_arguments(self, temp_dir):
+        import json
+
+        metadata = ProjectMetadata(
+            str(temp_dir),
+            PluginManager(),
+            {
+                "project": {"dynamic": ["version"]},
+                "tool": {"hatch": {"version": {"source": "code", "path": "version.py"}}},
+            },
+        )
+        (temp_dir / "version.py").write_text("import json\n__version__ = json.loads('')")
+
+        with pytest.raises(RuntimeError, match="Error getting the version from source `code`: Expecting value") as exc:
+            _ = metadata.version
+
+        assert isinstance(exc.value.__cause__, json.JSONDecodeError)
+
 
 class TestDescription:
     def test_dynamic(self, isolation):
