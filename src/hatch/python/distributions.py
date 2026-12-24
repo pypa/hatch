@@ -15,6 +15,7 @@ ORDERED_DISTRIBUTIONS: tuple[str, ...] = (
     'pypy3.9',
     'pypy3.10',
     'pypy3.11',
+    'pypy3.12',
 )
 DISTRIBUTIONS: dict[str, dict[tuple[str, ...], str]] = {
     '3.15': {
@@ -462,6 +463,18 @@ DISTRIBUTIONS: dict[str, dict[tuple[str, ...], str]] = {
             'https://github.com/astral-sh/python-build-standalone/releases/download/20200822/cpython-3.7.9-x86_64-pc-windows-msvc-shared-pgo-20200823T0118.tar.zst',
         ('macos', 'x86_64', '', '', ''):
             'https://github.com/astral-sh/python-build-standalone/releases/download/20200823/cpython-3.7.9-x86_64-apple-darwin-pgo-20200823T2228.tar.zst',
+    },
+    'pypy3.12': {
+        ('linux', 'aarch64', 'gnu', '', ''):
+            'https://downloads.python.org/pypy/pypy3.12-v8.0.1-aarch64.tar.gz',
+        ('linux', 'x86_64', 'gnu', '', ''):
+            'https://downloads.python.org/pypy/pypy3.12-v8.0.1-linux64.tar.gz',
+        ('windows', 'amd64', 'msvc', '', ''):
+            'https://downloads.python.org/pypy/pypy3.12-v8.0.1-win64.zip',
+        ('macos', 'arm64', '', '', ''):
+            'https://downloads.python.org/pypy/pypy3.12-v8.0.1-macos_arm64.tar.gz',
+        ('macos', 'x86_64', '', '', ''):
+            'https://downloads.python.org/pypy/pypy3.12-v8.0.1-macos_x86_64.tar.gz',
     },
     'pypy3.11': {
         ('linux', 'aarch64', 'gnu', '', ''):
