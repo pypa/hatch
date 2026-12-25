@@ -12,7 +12,7 @@ def get_default_config() -> dict[str, Any]:
             "pytest~=9.0",
             "pytest-mock~=3.12",
             "pytest-randomly~=3.15",
-            "pytest-rerunfailures~=14.0",
+            "pytest-rerunfailures~=16.7",
             "pytest-xdist[psutil]~=3.5",
         ],
         "scripts": {
