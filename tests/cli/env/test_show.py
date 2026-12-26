@@ -510,3 +510,43 @@ def test_plugin_dependencies_unmet(hatch, helpers, temp_dir, config_file, mock_p
         """
     )
     helpers.assert_plugin_installation(mock_plugin_installation, [dependency])
+
+
+def test_matrix_override_dependencies(hatch, helpers, temp_dir, config_file):
+    config_file.model.template.plugins["default"]["tests"] = False
+    config_file.save()
+
+    project_name = "My.App"
+
+    with temp_dir.as_cwd():
+        result = hatch("new", project_name)
+
+    assert result.exit_code == 0, result.output
+
+    project_path = temp_dir / "my-app"
+    data_path = temp_dir / "data"
+    data_path.mkdir()
+
+    project = Project(project_path)
+    helpers.update_project_environment(
+        project,
+        "oldstyletest",
+        {
+            "dependencies": ["pytest~=8.3"],
+            "matrix": [{"python": ["3.11", "3.12"], "integrations": ["none", "blah"]}],
+            "overrides": {
+                "matrix": {
+                    "integrations": {
+                        "dependencies": [{"value": "responses~=0.25", "if": ["blah"]}]
+                    }
+                }
+            },
+        },
+    )
+
+    with project_path.as_cwd():
+        result = hatch("env", "show", "--ascii", "oldstyletest")
+
+    assert result.exit_code == 0, result.output
+    assert "pytest~=8.3" in result.output
+    assert "responses~=0.25" in result.output
