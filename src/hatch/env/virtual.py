@@ -455,7 +455,15 @@ class VirtualEnvironment(EnvironmentInterface):
         return None if python_info is None else python_info.executable
 
     def _get_available_distribution(self, python_version: str = "") -> str | None:
-        from hatch.python.resolve import get_compatible_distributions, normalize_distribution_name
+        from hatch.errors import PythonDistributionResolutionError
+        from hatch.python.resolve import (
+            CPythonStandaloneDistribution,
+            get_compatible_distributions,
+            get_custom_source,
+            get_custom_version,
+            get_distribution,
+            normalize_distribution_name,
+        )
 
         # Free-threaded selectors like `3.14t` are never compatible distributions in their own
         # right, so candidates are matched on the base version but installed under the selector
@@ -493,12 +501,27 @@ class VirtualEnvironment(EnvironmentInterface):
             if available_distribution in installed_distributions:
                 continue
 
-            minor_version = (
-                available_distribution.replace("pypy", "", 1)
-                if available_distribution.startswith("pypy")
-                else normalize_distribution_name(available_distribution)
-            )
-            if not self._python_constraint.contains(minor_version):
+            base_name = normalize_distribution_name(available_distribution)
+            if available_distribution == base_name:
+                distribution = compatible_distributions[base_name]
+            else:
+                # The free-threaded selector has its own archive and custom overrides.
+                try:
+                    distribution = get_distribution(available_distribution)
+                except PythonDistributionResolutionError:
+                    continue
+
+            # The built-in CPython archive version is the interpreter version.
+            # PyPy and custom distributions can have unrelated release versions.
+            if (
+                isinstance(distribution, CPythonStandaloneDistribution)
+                and get_custom_source(available_distribution) is None
+                and get_custom_version(available_distribution) is None
+            ):
+                version = str(distribution.version)
+            else:
+                version = base_name.removeprefix("pypy")
+            if not self._python_constraint.contains(version):
                 continue
 
             return available_distribution
