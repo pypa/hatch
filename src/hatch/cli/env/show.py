@@ -117,10 +117,12 @@ def show(
                 )
 
         dependencies = []
-        if config.get("dependencies"):
-            dependencies.extend(config["dependencies"])
-        if config.get("extra-dependencies"):
-            dependencies.extend(config["extra-dependencies"])
+        for env_name in matrix_data["envs"]:
+            env_config = target_standalone_envs.get(env_name, config)
+            if env_config.get("dependencies"):
+                dependencies.extend(env_config["dependencies"])
+            if env_config.get("extra-dependencies"):
+                dependencies.extend(env_config["extra-dependencies"])
         if dependencies:
             normalized_dependencies = set()
             for dependency in dependencies:
