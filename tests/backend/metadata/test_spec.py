@@ -342,7 +342,7 @@ class TestCoreMetadataV12:
             Metadata-Version: 1.2
             Name: My.App
             Version: 0.1.0
-            Author-email: foo <bar@domain>
+            Author: foo\n            Author-email: foo <bar@domain>
             """
         )
 
@@ -589,7 +589,7 @@ class TestCoreMetadataV12:
             Summary: foo
             Project-URL: foo, bar
             Project-URL: bar, baz
-            Author-email: foo <bar@domain>
+            Author: foo\n            Author-email: foo <bar@domain>
             Maintainer-email: foo <bar@domain>
             License: foo
                     bar
@@ -689,7 +689,7 @@ class TestCoreMetadataV21:
             Metadata-Version: 2.1
             Name: My.App
             Version: 0.1.0
-            Author-email: foo <bar@domain>
+            Author: foo\n            Author-email: foo <bar@domain>
             """
         )
 
@@ -999,7 +999,7 @@ class TestCoreMetadataV21:
             Summary: foo
             Project-URL: foo, bar
             Project-URL: bar, baz
-            Author-email: foo <bar@domain>
+            Author: foo\n            Author-email: foo <bar@domain>
             Maintainer-email: foo <bar@domain>
             License: foo
                     bar
@@ -1128,7 +1128,7 @@ class TestCoreMetadataV22:
             Metadata-Version: 2.2
             Name: My.App
             Version: 0.1.0
-            Author-email: foo <bar@domain>
+            Author: foo\n            Author-email: foo <bar@domain>
             """
         )
 
@@ -1468,7 +1468,7 @@ class TestCoreMetadataV22:
             Summary: foo
             Project-URL: foo, bar
             Project-URL: bar, baz
-            Author-email: foo <bar@domain>
+            Author: foo\n            Author-email: foo <bar@domain>
             Maintainer-email: foo <bar@domain>
             License: foo
                     bar
@@ -1597,7 +1597,7 @@ class TestCoreMetadataV23:
             Metadata-Version: 2.3
             Name: My.App
             Version: 0.1.0
-            Author-email: foo <bar@domain>
+            Author: foo\n            Author-email: foo <bar@domain>
             """
         )
 
@@ -1909,7 +1909,7 @@ class TestCoreMetadataV23:
             Summary: foo
             Project-URL: foo, bar
             Project-URL: bar, baz
-            Author-email: foo <bar@domain>
+            Author: foo\n            Author-email: foo <bar@domain>
             Maintainer-email: foo <bar@domain>
             Keywords: bar,foo
             Classifier: Programming Language :: Python :: 3.9
@@ -2036,7 +2036,7 @@ class TestCoreMetadataV24:
             Metadata-Version: 2.4
             Name: My.App
             Version: 0.1.0
-            Author-email: foo <bar@domain>
+            Author: foo\n            Author-email: foo <bar@domain>
             """
         )
 
@@ -2372,7 +2372,7 @@ class TestCoreMetadataV24:
             Summary: foo
             Project-URL: foo, bar
             Project-URL: bar, baz
-            Author-email: foo <bar@domain>
+            Author: foo\n            Author-email: foo <bar@domain>
             Maintainer-email: foo <bar@domain>
             License-Expression: MIT OR Apache-2.0
             License-File: LICENSES/Apache-2.0.txt

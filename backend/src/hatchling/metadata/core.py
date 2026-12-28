@@ -898,6 +898,7 @@ class CoreMetadata:
                     raise TypeError(message)
 
                 if name and email:
+                    authors_data["name"].append(name)
                     authors_data["email"].append(str(Address(display_name=name, addr_spec=email)))
                 elif email:
                     authors_data["email"].append(str(Address(addr_spec=email)))
