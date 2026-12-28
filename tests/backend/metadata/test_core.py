@@ -767,7 +767,10 @@ class TestAuthors:
         assert len(metadata.core.authors) == 2
         assert metadata.core.authors[0] == {"name": "foo2", "email": "foo2@bar.baz"}
         assert metadata.core.authors[1] == {"name": "foo1", "email": "foo1@bar.baz"}
-        assert metadata.core.authors_data == {"name": [], "email": ["foo2 <foo2@bar.baz>", "foo1 <foo1@bar.baz>"]}
+        assert metadata.core.authors_data == {
+            "name": ["foo2", "foo1"],
+            "email": ["foo2 <foo2@bar.baz>", "foo1 <foo1@bar.baz>"],
+        }
 
 
 class TestMaintainers:
@@ -1862,7 +1865,7 @@ class TestExtendedFields:
 
         with temp_dir.as_cwd():
             core = metadata.core
-            assert core.authors_data == {"name": ["Foo"], "email": ["Bar <bar@example.org>"]}
+            assert core.authors_data == {"name": ["Foo", "Bar"], "email": ["Bar <bar@example.org>"]}
             assert core.maintainers_data == {"name": ["Qux", "Baz"], "email": []}
             assert core.classifiers == ["Private :: Do Not Upload", "Programming Language :: Python"]
             assert core.dependencies == ["bar>=2", "foo>=1"]

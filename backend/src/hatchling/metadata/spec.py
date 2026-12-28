@@ -133,7 +133,9 @@ def project_metadata_from_core_metadata(core_metadata: str) -> dict[str, Any]:
 
     authors = []
     if (author := message.get("Author")) is not None:
-        authors.append({"name": author})
+        authors.extend(
+            {"name": name.strip()} for name in author.split(",") if name.strip()
+        )
 
     if (author_email := message.get("Author-email")) is not None:
         address_header = header_registry("resent-from", author_email)
@@ -141,7 +143,17 @@ def project_metadata_from_core_metadata(core_metadata: str) -> dict[str, Any]:
             data = {"email": address.addr_spec}
             if name := address.display_name:
                 data["name"] = name
-            authors.append(data)
+                for existing_author in authors:
+                    if (
+                        existing_author.get("name") == name
+                        and "email" not in existing_author
+                    ):
+                        existing_author["email"] = data["email"]
+                        break
+                else:
+                    authors.append(data)
+            else:
+                authors.append(data)
 
     if authors:
         metadata["authors"] = authors
