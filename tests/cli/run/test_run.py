@@ -2545,6 +2545,18 @@ class TestScriptRunner:
         assert data_path in executable.parents
         assert unit_conversion == "(1.0, 'KiB')"
 
+    @pytest.mark.parametrize("field", ["dependencies", "tool.hatch.dependencies"])
+    @pytest.mark.parametrize("value", ['"rich"', '["rich", 1]'])
+    def test_invalid_dependencies(self, hatch, temp_dir, field, value):
+        script = temp_dir / "script.py"
+        script.write_text(f"# /// script\n# {field} = {value}\n# ///\n")
+
+        with temp_dir.as_cwd():
+            result = hatch("run", "script.py")
+
+        assert result.exit_code == 1, result.output
+        assert result.output == f"Field `{field}` must be an array of strings, script.py\n"
+
     def test_unsupported_python_version(self, hatch, helpers, temp_dir):
         data_path = temp_dir / "data"
         data_path.mkdir()

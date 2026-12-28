@@ -85,8 +85,13 @@ def run(ctx: click.Context, args: tuple[str, ...]):
             config = metadata.get("tool", {}).get("hatch", {})
             config["skip-install"] = True
             config.setdefault("installer", "uv")
-            config.setdefault("dependencies", [])
-            config["dependencies"].extend(metadata.get("dependencies", []))
+
+            for field, source in (("dependencies", metadata), ("tool.hatch.dependencies", config)):
+                dependencies = source.get("dependencies", [])
+                if not isinstance(dependencies, list) or not all(isinstance(dep, str) for dep in dependencies):
+                    app.abort(f"Field `{field}` must be an array of strings, {first_arg}")
+
+            config.setdefault("dependencies", []).extend(metadata.get("dependencies", []))
 
             if "python" not in config and (requires_python := metadata.get("requires-python")) is not None:
                 import re
