@@ -49,13 +49,24 @@ class PackageIndex:
 
     @cached_property
     def client(self) -> httpx2.Client:
-        import httpx2
+        import httpx2._utils
 
         from hatch.utils.linehaul import get_linehaul_component
         from hatch.utils.network import DEFAULT_TIMEOUT
 
         user_agent = f"Hatch/{__version__} {get_linehaul_component()} HTTPX2/{httpx2.__version__}"
+        
+        mounts = {
+            pattern: (
+                None
+                if proxy is None
+                else httpx2.HTTPTransport(proxy=proxy, retries=3, verify=self.__verify, cert=self.__cert)
+            )
+            for pattern, proxy in httpx2._utils.get_environment_proxies().items()
+        }
+
         return httpx2.Client(
+            mounts=mounts,
             headers={"User-Agent": user_agent},
             transport=httpx2.HTTPTransport(retries=3, verify=self.__verify, cert=self.__cert),
             timeout=DEFAULT_TIMEOUT,
