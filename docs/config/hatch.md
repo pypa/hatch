@@ -35,7 +35,7 @@ project = "proj1"
 
 [projects]
 proj1 = "/path/to/project1"
-proj2 = {"location": "/path/to/project2"}
+proj2 = { location = "/path/to/project2" }
 
 [dirs]
 project = ["/path/to/monorepo1", "/path/to/monorepo2"]
