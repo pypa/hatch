@@ -28,13 +28,17 @@ def streaming_response(*args: Any, **kwargs: Any) -> Generator[httpx2.Response, 
     attempts = 0
     while True:
         attempts += 1
+        yielded = False
         try:
             with httpx2.stream(*args, **kwargs) as response:
                 response.raise_for_status()
+                yielded = True
                 yield response
 
             break
         except httpx2.HTTPError:
+            if yielded:
+                raise
             sleep = min(MAXIMUM_SLEEP, MINIMUM_SLEEP * 2**attempts)
             if sleep == MAXIMUM_SLEEP:
                 raise
