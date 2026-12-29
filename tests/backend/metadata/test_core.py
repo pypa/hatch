@@ -1148,6 +1148,12 @@ class TestOptionalDependencies:
         ):
             _ = metadata.core.optional_dependencies
 
+    def test_invalid_name_trailing_newline(self, isolation):
+        metadata = ProjectMetadata(str(isolation), None, {"project": {"optional-dependencies": {"foo\n": []}}})
+
+        with pytest.raises(ValueError, match="must only contain ASCII letters/digits"):
+            _ = metadata.core.optional_dependencies
+
     def test_definitions_not_array(self, isolation):
         metadata = ProjectMetadata(str(isolation), None, {"project": {"optional-dependencies": {"foo": 5}}})
 
