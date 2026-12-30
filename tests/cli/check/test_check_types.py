@@ -8,9 +8,9 @@ from hatch.utils.toml import load_toml_data
 
 
 class TestDefaults:
-    def test_pyrefly_dependency_is_unpinned(self):
+    def test_pyrefly_dependency_lower_bound(self):
         dependencies = get_internal_env_config()["hatch-check-types"]["dependencies"]
-        assert [dependency for dependency in dependencies if dependency.startswith("pyrefly")] == ["pyrefly"]
+        assert [dependency for dependency in dependencies if dependency.startswith("pyrefly")] == ["pyrefly>=1.0.0"]
 
     def test_check(self, hatch, temp_dir, config_file, env_run):
         config_file.model.template.plugins["default"]["tests"] = False

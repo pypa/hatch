@@ -11,7 +11,7 @@ def get_default_config() -> dict[str, Any]:
 
     return {
         "installer": "uv",
-        "dependencies": ["pyrefly", *test_deps],
+        "dependencies": ["pyrefly>=1.0.0", *test_deps],
         "scripts": {
             "check": "pyrefly check{env:HATCH_CHECK_TYPES_ARGS:} {args}",
             "check-summarize": "pyrefly check{env:HATCH_CHECK_TYPES_ARGS:} --summarize-errors {args}",
