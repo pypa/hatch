@@ -4,7 +4,7 @@
 
 Most Hatch environment types, like the default [virtual](../../plugins/environment/virtual.md), simply use [pip](https://github.com/pypa/pip) to install dependencies. Therefore, you can use the standard [environment variables](https://pip.pypa.io/en/stable/topics/configuration/#environment-variables) that influence `pip`'s behavior.
 
-Here's an example of setting up the [default](../../config/environment/overview.md#inheritance) environment to look at 2 private indices (using [context formatting](../../config/context.md#environment-variables) for authentication) before finally falling back to PyPI:
+This example configures the [default](../../config/environment/overview.md#inheritance) environment to use two private indices and PyPI. It uses [context formatting](../../config/context.md#environment-variables) for authentication. `pip` considers candidates from all three indices and selects the best match for each requirement. A package on PyPI can be selected even when a private index provides it.
 
 ```toml config-example
 [tool.hatch.envs.default.env-vars]
@@ -14,7 +14,7 @@ PIP_EXTRA_INDEX_URL = "https://token:{env:GITLAB_API_TOKEN}@gitlab.com/api/v4/gr
 
 ## UV
 
-If you're [using UV](select-installer.md), a different set of [environment variables](https://github.com/astral-sh/uv/tree/0.1.35#environment-variables) are available to configure its behavior. The previous example would look like this instead:
+If you're [using UV](select-installer.md), a different set of [environment variables](https://github.com/astral-sh/uv/tree/0.1.35#environment-variables) are available to configure its behavior. By default, UV limits the candidate versions for each package to the first index that contains it. In this example, UV checks PyPI only if neither private index contains the package:
 
 ```toml config-example
 [tool.hatch.envs.default.env-vars]
