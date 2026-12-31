@@ -214,9 +214,11 @@ class VirtualEnvironment(EnvironmentInterface):
             command.extend(["--extra", extra])
         for group in self.dependency_groups:
             command.extend(["--group", group])
-        add_verbosity_flag(command, self.verbosity, adjustment=-1)
+        # A dry run is inspected for the changes it reports, so it must not be silenced
         if dry_run:
             command.append("--dry-run")
+        else:
+            add_verbosity_flag(command, self.verbosity, adjustment=-1)
         python_version = self.config.get("python", "")
         if python_version:
             command.extend(["--python", python_version])

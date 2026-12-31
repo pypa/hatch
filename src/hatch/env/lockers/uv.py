@@ -169,4 +169,15 @@ class UvLocker(LockerInterface):
             environment.uv_pip_sync_command(lock_path, dry_run=True),
             capture_output=True,
         )
-        return completed.returncode == 0
+        if completed.returncode:
+            return False
+
+        # A dry run always exits successfully, so the only signal is the summary of the plan it prints
+        output = "".join(
+            part.decode("utf-8", errors="replace") if isinstance(part, bytes) else part or ""
+            for part in (completed.stdout, completed.stderr)
+        )
+        return not any(
+            line.startswith(("Would install", "Would uninstall", "Would download", "Would remove"))
+            for line in output.splitlines()
+        )
