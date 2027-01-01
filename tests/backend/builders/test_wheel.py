@@ -268,6 +268,51 @@ class TestDefaultFileSelection:
             assert builder.config.default_packages() == []
             assert builder.config.default_only_include() == []
 
+    def test_shared_data_option_considered_selection(self, temp_dir):
+        config = {
+            "project": {"name": "my-app", "version": "0.0.1"},
+            "tool": {"hatch": {"build": {"targets": {"wheel": {"shared-data": {"foo": "bar"}}}}}},
+        }
+        builder = WheelBuilder(str(temp_dir), config=config)
+
+        assert builder.config.default_include() == []
+        assert builder.config.default_exclude() == []
+        assert builder.config.default_packages() == []
+        assert builder.config.default_only_include() == []
+
+    def test_shared_scripts_option_considered_selection(self, temp_dir):
+        config = {
+            "project": {"name": "my-app", "version": "0.0.1"},
+            "tool": {"hatch": {"build": {"targets": {"wheel": {"shared-scripts": {"foo": "bar"}}}}}},
+        }
+        builder = WheelBuilder(str(temp_dir), config=config)
+
+        assert builder.config.default_include() == []
+        assert builder.config.default_exclude() == []
+        assert builder.config.default_packages() == []
+        assert builder.config.default_only_include() == []
+
+    def test_build_wheel_with_only_shared_scripts(self, temp_dir):
+        script_path = temp_dir / "bin" / "script.sh"
+        script_path.ensure_parent_dir_exists()
+        script_path.write_text("#!/bin/sh\necho hi\n")
+
+        config = {
+            "project": {"name": "my-app", "version": "0.0.1"},
+            "tool": {"hatch": {"build": {"targets": {"wheel": {"shared-scripts": {"bin/script.sh": "script.sh"}}}}}},
+        }
+        builder = WheelBuilder(str(temp_dir), config=config)
+
+        build_path = temp_dir / "dist"
+        build_path.mkdir()
+
+        with temp_dir.as_cwd():
+            artifacts = list(builder.build(directory=str(build_path)))
+
+        assert len(artifacts) == 1
+        with zipfile.ZipFile(artifacts[0]) as zf:
+            assert f"{builder.project_id}.data/scripts/script.sh" in zf.namelist()
+
     def test_artifacts_build_data_considered_selection(self, temp_dir):
         config = {"project": {"name": "my-app", "version": "0.0.1"}}
         builder = WheelBuilder(str(temp_dir), config=config)
