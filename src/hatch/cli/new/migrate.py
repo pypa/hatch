@@ -24,6 +24,22 @@ def _parse_dependencies(dependency_definition):
     return dependencies
 
 
+def _parse_entry_points(entry_points):
+    if isinstance(entry_points, str):
+        from configparser import ConfigParser
+
+        # Entry point names are case-sensitive and every section is a separate group.
+        config = ConfigParser(delimiters=("=",), interpolation=None, default_section="")
+        config.optionxform = str
+        config.read_file(line.strip() for line in entry_points.splitlines())
+        for group in config.sections():
+            yield group, dict(sorted(config.items(group)))
+    elif isinstance(entry_points, dict):
+        for group, raw_definitions in entry_points.items():
+            definitions = [raw_definitions] if isinstance(raw_definitions, str) else raw_definitions
+            yield group, dict(sorted(d.replace(" ", "").split("=", 1) for d in definitions))
+
+
 def _collapse_data(output, data):
     import tomli_w
 
@@ -224,20 +240,16 @@ def setup(**kwargs):
             for group, dependencies in sorted(kwargs["extras_require"].items())
         }
 
-    if "entry_points" in kwargs and isinstance(kwargs["entry_points"], dict):
-        entry_points = {}
-        for entry_point, raw_definitions in kwargs["entry_points"].items():
-            definitions = [raw_definitions] if isinstance(raw_definitions, str) else raw_definitions
-            definitions = dict(sorted(d.replace(" ", "").split("=", 1) for d in definitions))
-
-            if entry_point == "console_scripts":
-                project_metadata["scripts"] = definitions
-            elif entry_point == "gui_scripts":
-                project_metadata["gui-scripts"] = definitions
-            else:
-                entry_points[entry_point] = definitions
-        if entry_points:
-            project_metadata["entry-points"] = dict(sorted(entry_points.items()))
+    entry_points = {}
+    for group, definitions in _parse_entry_points(kwargs.get("entry_points")):
+        if group == "console_scripts":
+            project_metadata["scripts"] = definitions
+        elif group == "gui_scripts":
+            project_metadata["gui-scripts"] = definitions
+        else:
+            entry_points[group] = definitions
+    if entry_points:
+        project_metadata["entry-points"] = dict(sorted(entry_points.items()))
 
     urls = {}
     if "url" in kwargs:
