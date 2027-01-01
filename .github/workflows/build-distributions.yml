@@ -13,8 +13,8 @@ defaults:
 
 env:
   DIST_URL: "https://github.com/indygreg/python-build-standalone/releases/download"
-  DIST_VERSION: "20240415"
-  DIST_PYTHON_VERSION: "3.12.3"
+  DIST_VERSION: "20261026"
+  DIST_PYTHON_VERSION: "3.12.16"
   PYTHONDONTWRITEBYTECODE: "1"
   PIP_ONLY_BINARY: ":all:"
   # Some pip environment variables are weird, this means do not compile
