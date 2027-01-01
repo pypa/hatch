@@ -1,6 +1,7 @@
 import pytest
 
 from hatch.config.constants import ConfigEnvVars
+from hatch.utils.toml import load_toml_file
 
 
 def remove_trailing_spaces(text):
@@ -635,3 +636,41 @@ include = [
 ]
 """
     )
+
+
+@pytest.mark.requires_internet
+@pytest.mark.parametrize(
+    "entry_points",
+    [
+        """
+        [console_scripts]
+        my_app = my_app.entry:main
+        My_App = my_app.entry:other
+
+        [gui_scripts]
+        my-gui = my_app.gui:main
+
+        [my_app.plugins]
+        Plugin:One = my_app.plugin:Plugin
+        """,
+        {
+            "console_scripts": ["my_app = my_app.entry:main", "My_App = my_app.entry:other"],
+            "gui_scripts": "my-gui = my_app.gui:main",
+            "my_app.plugins": ["Plugin:One = my_app.plugin:Plugin"],
+        },
+    ],
+    ids=["string", "mapping"],
+)
+def test_initialize_setup_py_entry_points(hatch, temp_dir, entry_points):
+    (temp_dir / "setup.py").write_text(
+        f"from setuptools import setup\nsetup(name='my_app', entry_points={entry_points!r})\n"
+    )
+
+    with temp_dir.as_cwd():
+        result = hatch("new", "--init")
+
+    assert result.exit_code == 0, result.output
+    project = load_toml_file(str(temp_dir / "pyproject.toml"))["project"]
+    assert project["scripts"] == {"my_app": "my_app.entry:main", "My_App": "my_app.entry:other"}
+    assert project["gui-scripts"] == {"my-gui": "my_app.gui:main"}
+    assert project["entry-points"] == {"my_app.plugins": {"Plugin:One": "my_app.plugin:Plugin"}}
